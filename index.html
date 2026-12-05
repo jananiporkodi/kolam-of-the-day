@@ -133,7 +133,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
 @media (max-width:700px){
   :root{--houseH:clamp(130px,23vh,210px)}
-  .brand{padding:7px 12px 6px}.brand h1{font-size:17px}.brand .ta{font-size:11.5px}.brand .date{font-size:11px}
+  .brand{padding:7px 12px 6px}.brand h1{font-size:16px;white-space:nowrap}.brand .ta{font-size:11.5px;white-space:nowrap}.brand .date{font-size:11px}
   .chip{padding:5px 9px;font-size:12px}
   #pill{top:10px;padding:6px 12px 6px 7px}#pill .tx{font-size:13.5px}#pill .tx span{display:none}#steps{display:none}
   #hint{top:52px;font-size:12.5px}
@@ -157,7 +157,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
       <linearGradient id="sunG" x1="0" y1="0" x2="1" y2=".6"><stop offset="0" stop-color="#fff3d6" stop-opacity=".55"/><stop offset=".55" stop-color="#fff3d6" stop-opacity="0"/></linearGradient>
       <radialGradient id="lampGlow"><stop offset="0" stop-color="#ffcc66" stop-opacity=".8"/><stop offset="1" stop-color="#ffcc66" stop-opacity="0"/></radialGradient>
       <pattern id="tiles" width="46" height="22" patternUnits="userSpaceOnUse"><rect width="46" height="22" fill="#a8472b"/><path d="M0 22C4 8 19 8 23 22C27 8 42 8 46 22" fill="#8c3820"/><path d="M0 22C4 10 19 10 23 22" fill="none" stroke="#c46640" stroke-width="2" opacity=".6"/></pattern>
-      <pattern id="kaavi" width="56" height="10" patternUnits="userSpaceOnUse"><rect width="28" height="10" fill="#b3432a"/><rect x="28" width="28" height="10" fill="#f2e8d8"/></pattern>
+      
       <filter id="wtex" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .42  0 0 0 0 .33  0 0 0 0 .22  .55 0 0 0 -.18"/></filter>
       <filter id="blur8"><feGaussianBlur stdDeviation="9"/></filter>
       <filter id="blur3"><feGaussianBlur stdDeviation="3"/></filter>
@@ -211,10 +211,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     <g id="thoranam"></g>
     <!-- thinnai -->
     <rect x="140" y="262" width="566" height="22" fill="#8f3324"/><rect x="140" y="262" width="566" height="4" fill="#bd5a43"/>
-    <rect x="148" y="284" width="550" height="90" fill="url(#kaavi)"/>
+    <rect x="148" y="284" width="550" height="90" fill="#ece1cb"/><rect x="148" y="284" width="550" height="90" filter="url(#wtex)" opacity=".45"/><rect x="148" y="356" width="550" height="18" fill="#8f3324"/><rect x="148" y="356" width="550" height="3" fill="#b5523b"/>
     <rect x="148" y="284" width="550" height="10" fill="#2a170a" opacity=".22"/>
     <rect x="894" y="262" width="566" height="22" fill="#8f3324"/><rect x="894" y="262" width="566" height="4" fill="#bd5a43"/>
-    <rect x="902" y="284" width="550" height="90" fill="url(#kaavi)"/>
+    <rect x="902" y="284" width="550" height="90" fill="#ece1cb"/><rect x="902" y="284" width="550" height="90" filter="url(#wtex)" opacity=".45"/><rect x="902" y="356" width="550" height="18" fill="#8f3324"/><rect x="902" y="356" width="550" height="3" fill="#b5523b"/>
     <rect x="902" y="284" width="550" height="10" fill="#2a170a" opacity=".22"/>
     <!-- threshold + steps -->
     <rect x="696" y="336" width="208" height="12" fill="#e3b23c"/>
@@ -322,6 +322,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <div class="btns"><button class="cta" id="bSave">Save my kolam</button><button class="cta ghost" id="bAgain">Practice again</button></div>
 </div>
 
+<script src="kolam.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -344,74 +345,12 @@ let store={}; try{store=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 if(Q.has('reset')) store={};
 store.days=store.days||{};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
-const prevTotal=Object.keys(store.days).filter(d=>d<TODAY).length;
-const LEVELS=[{n:3,at:0},{n:4,at:3},{n:5,at:7},{n:6,at:14},{n:7,at:30}];
-let lvl=0; LEVELS.forEach((L,i)=>{if(prevTotal>=L.at)lvl=i});
-if(Q.get('n')){const n=+Q.get('n');const i=LEVELS.findIndex(L=>L.n===n);if(i>=0)lvl=i}
-const N=LEVELS[lvl].n;
 const curStreak=()=>(store.last===TODAY||store.last===YDAY)?(store.streak||0):0;
-function refreshChips(){ $('#streak').textContent=curStreak(); $('#lvlChip').innerHTML='Level '+(lvl+1)+' <small>· '+N+'×'+N+' pulli</small>'; }
-refreshChips();
+function refreshChips(){ $('#streak').textContent=curStreak(); $('#lvlChip').innerHTML=TODAY_K.label.replace(' · ',' <small>· ')+'</small>'; }
 
-/* ---------- kolam generator (sikku kolam as a mirror curve around a dot grid) ---------- */
-function trace(m,n,mir){
-  const seen=new Set(),loops=[],K=(x,y,dx,dy)=>x+','+y+','+dx+','+dy;
-  for(let y=0;y<=2*n;y++)for(let x=0;x<=2*m;x++){ if((x+y)%2!==1)continue;
-    for(const [dx,dy] of [[1,1],[1,-1],[-1,1],[-1,-1]]){
-      if(seen.has(K(x,y,dx,dy)))continue;
-      const nx=x+dx,ny=y+dy; if(nx<0||ny<0||nx>2*m||ny>2*n)continue;
-      let px=x,py=y,ddx=dx,ddy=dy,g=0; const pts=[];
-      while(true){ seen.add(K(px,py,ddx,ddy)); seen.add(K(px+ddx,py+ddy,-ddx,-ddy)); pts.push([px,py]);
-        px+=ddx;py+=ddy;
-        if(px%2===1){ if(py===0||py===2*n||mir.has(px+','+py)) ddy=-ddy; }
-        else { if(px===0||px===2*m||mir.has(px+','+py)) ddx=-ddx; }
-        if(px===x&&py===y&&ddx===dx&&ddy===dy)break; if(++g>20000)break; }
-      loops.push(pts);
-    }}
-  return loops;
-}
-function symMir(N,rng,p,mode){ const s=new Set(),M=2*N;
-  const add=(x,y)=>{let P=[[x,y],[M-x,M-y]]; if(mode==='c4')P=P.concat([[M-y,x],[y,M-x]]); if(mode==='d2')P=P.concat([[M-x,y],[x,M-y]]); P.forEach(([a,b])=>s.add(a+','+b))};
-  for(let x=1;x<M;x++)for(let y=1;y<M;y++){ if((x+y)%2!==1)continue; if(rng()<p)add(x,y) } return s; }
-function genKolam(N,seed){
-  const rng=mulberry(hashStr(seed)); const want=N%2?1:2; let best=null;
-  for(let t=0;t<8000;t++){
-    const mode=t<4000?'c4':t<6500?'d2':'c2';
-    const mir=symMir(N,rng,0.08+0.16*rng(),mode);
-    if(mir.size<2)continue;
-    const loops=trace(N,N,mir);
-    if(loops.length<=want){best={mir,loops};break}
-    if(!best||loops.length<best.loops.length)best={mir,loops};
-  }
-  // start each loop at its top-most, left-most boundary point
-  best.loops=best.loops.map(L=>{let bi=0;L.forEach((p,i)=>{const q=L[bi];if(p[1]<q[1]||(p[1]===q[1]&&p[0]<q[0]))bi=i});return L.slice(bi).concat(L.slice(0,bi))});
-  best.loops.sort((a,b)=>a[0][1]-b[0][1]||a[0][0]-b[0][0]);
-  return best;
-}
-const KOLAM=genKolam(N,'kolam|'+TODAY+'|'+N);
-const YN=LEVELS[Math.max(0,lvl-1)].n, YKOLAM=genKolam(YN,'kolam|'+YDAY+'|y');
-
-/* smooth the corner path into sampled curves (units: doubled grid coords) */
-function smoothLoop(pts,B=0.85,h=0.6,steps=22){
-  const n=pts.length,T=[];
-  for(let k=0;k<n;k++){
-    const pv=pts[(k-1+n)%n],c=pts[k],nx=pts[(k+1)%n];
-    const di=[c[0]-pv[0],c[1]-pv[1]],dout=[nx[0]-c[0],nx[1]-c[1]];
-    const hor=c[0]%2===1; let t;
-    if(di[0]===dout[0]&&di[1]===dout[1]) t=hor?[dout[0]*(1+B),dout[1]]:[dout[0],dout[1]*(1+B)];
-    else t=hor?[dout[0],0]:[0,dout[1]];
-    const l=Math.hypot(t[0],t[1]); T.push([t[0]/l,t[1]/l]);
-  }
-  const out=[];
-  for(let k=0;k<n;k++){
-    const a=pts[k],b=pts[(k+1)%n],ta=T[k],tb=T[(k+1)%n];
-    const c1=[a[0]+ta[0]*h,a[1]+ta[1]*h],c2=[b[0]-tb[0]*h,b[1]-tb[1]*h];
-    for(let i=0;i<steps;i++){const t=i/steps,u=1-t;
-      out.push([u*u*u*a[0]+3*u*u*t*c1[0]+3*u*t*t*c2[0]+t*t*t*b[0], u*u*u*a[1]+3*u*u*t*c1[1]+3*u*t*t*c2[1]+t*t*t*b[1]]);}
-  }
-  out.push(pts[0].slice());
-  return out;
-}
+/* ---------- today's kolam (see kolam.js) ---------- */
+const TODAY_K=Kolam.forDate(TODAY), K=TODAY_K.k, N=K.M;
+const YK=Kolam.forDate(YDAY).k;
 function resample(arr,step){
   const out=[{x:arr[0].x,y:arr[0].y}]; let prev=arr[0],acc=0;
   for(let i=1;i<arr.length;i++){ let p=arr[i],d=Math.hypot(p.x-prev.x,p.y-prev.y);
@@ -420,8 +359,8 @@ function resample(arr,step){
   const last=arr[arr.length-1]; if(dist(out[out.length-1],last)>0.3)out.push({x:last.x,y:last.y});
   return out;
 }
-const SMOOTH=KOLAM.loops.map(L=>smoothLoop(L));
-const YSMOOTH=YKOLAM.loops.map(L=>smoothLoop(L));
+const SMOOTH=K.curves;
+refreshChips();
 
 /* ---------- canvases & layout ---------- */
 const floor=$('#floor');
@@ -439,10 +378,10 @@ function layout(){
   const box=S*0.9, u=box/(2*N), sp=2*u;
   const ox=cxk-N*u, oy=cyk-N*u;
   const P=(x,y)=>({x:ox+x*u,y:oy+y*u});
-  const dots=[]; for(let j=0;j<N;j++){const row=[];for(let i=0;i<N;i++)row.push(P(2*i+1,2*j+1)); if(j%2)row.reverse(); dots.push(...row)}
+  const dots=[]; let rows={}; K.dots.forEach(([i,j])=>{(rows[j]=rows[j]||[]).push(P(2*i+1,2*j+1))}); Object.keys(rows).map(Number).sort((a,b)=>a-b).forEach((j,r)=>{const row=rows[j]; if(r%2)row.reverse(); dots.push(...row)});
   const loops=SMOOTH.map(L=>resample(L.map(p=>P(p[0],p[1])),2));
-  const lw=clamp(sp*0.065,3.2,7);
-  G={narrow,S,cx:cxk,cy:cyk,u,sp,ox,oy,P,dots,loops,lw,tol:clamp(sp*0.34,15,46),win:Math.round(sp*0.95/2),zone:{x:cxk-S*0.56,y:cyk-S*0.56,w:S*1.12,h:S*1.12},tool:clamp(S/560,0.62,1.1)};
+  const lw=clamp(sp*0.065,2.6,7);
+  G={narrow,S,cx:cxk,cy:cyk,u,sp,ox,oy,P,dots,loops,lw,tol:clamp(sp*0.36,13,46),win:Math.round(sp*0.95/2),zone:{x:cxk-S*0.56,y:cyk-S*0.56,w:S*1.12,h:S*1.12},tool:narrow?clamp(S/640,0.5,0.75):clamp(S/560,0.62,1.1)};
   placeRef(); placeDecor(); drawGuide(); drawRef();
 }
 function placeRef(){
@@ -451,7 +390,7 @@ function placeRef(){
   if(!G.narrow && (W-G.S)/2>sz+70){ r.style.left='';r.style.right=Math.max(24,((W-G.S)/2-sz)/2-10)+'px'; r.style.top=(G.cy-sz/2-40)+'px'; r.style.bottom='' }
   else { r.style.right='12px'; r.style.left=''; r.style.top=''; r.style.bottom='12px' }
   if(G.narrow && H<=520) r.style.display='none'; else r.style.display='';
-  $('#refCap').innerHTML="Today's kolam<span>"+N+'×'+N+' pulli · sikku</span>';
+  $('#refCap').innerHTML=TODAY_K.spec.name+'<span>'+K.dots.length+' pulli'+(K.loops.length>1?' · '+K.loops.length+' lines':'')+'</span>';
 }
 function drawRef(){
   const c=$('#cRef'),x=c.getContext('2d'),sz=c.width/DPR; x.setTransform(DPR,0,0,DPR,0,0); x.clearRect(0,0,sz,sz);
@@ -459,7 +398,7 @@ function drawRef(){
   const s=(sz*0.86)/(2*N), o=(sz-2*N*s)/2;
   x.strokeStyle='#fff8ea';x.lineWidth=Math.max(1.3,sz/90);x.lineJoin=x.lineCap='round';
   SMOOTH.forEach(L=>{x.beginPath();L.forEach((p,i)=>{const X_=o+p[0]*s,Y_=o+p[1]*s;i?x.lineTo(X_,Y_):x.moveTo(X_,Y_)});x.stroke()});
-  x.fillStyle='#fff8ea'; for(let j=0;j<N;j++)for(let i=0;i<N;i++){x.beginPath();x.arc(o+(2*i+1)*s,o+(2*j+1)*s,Math.max(1.4,sz/70),0,7);x.fill()}
+  x.fillStyle='#fff8ea'; K.dots.forEach(([i,j])=>{x.beginPath();x.arc(o+(2*i+1)*s,o+(2*j+1)*s,Math.max(1.2,sz/(12*N)),0,7);x.fill()})
 }
 
 /* ---------- decor on the floor ---------- */
@@ -539,8 +478,8 @@ function drawDust(){
   x.fillStyle='rgba(206,182,140,.5)'; x.fillRect(0,0,W,H);
   for(let i=0;i<10;i++){const cx_=rand(0,W),cy_=rand(0,H),r=rand(60,220);const g=x.createRadialGradient(cx_,cy_,0,cx_,cy_,r);g.addColorStop(0,'rgba(225,205,165,.35)');g.addColorStop(1,'rgba(225,205,165,0)');x.fillStyle=g;x.fillRect(cx_-r,cy_-r,2*r,2*r)}
   // yesterday's faded kolam
-  const s=G.S*0.9/(2*YN), o={x:G.cx-G.S*0.45,y:G.cy-G.S*0.45};
-  YSMOOTH.forEach(L=>{const arr=resample(L.map(p=>({x:o.x+p[0]*s+rand(-1,1),y:o.y+p[1]*s})),3);powderRange(x,arr,0,arr.length-1,G.lw*0.9,0.18)});
+  const s=G.S*0.9/(2*YK.M), o={x:G.cx-G.S*0.45,y:G.cy-G.S*0.45};
+  YK.curves.forEach(L=>{const arr=resample(L.map(p=>({x:o.x+p[0]*s+rand(-1,1),y:o.y+p[1]*s})),3);powderRange(x,arr,0,arr.length-1,G.lw*0.9,0.18)});
   // grit, twigs
   for(let i=0;i<Math.round(W*H/90);i++){const d=Math.random()<0.6;x.fillStyle=d?'rgba(105,80,52,.5)':'rgba(240,225,195,.45)';x.fillRect(rand(0,W),rand(0,H),rand(.8,2.2),rand(.8,2.2))}
   x.strokeStyle='rgba(90,62,35,.7)';x.lineCap='round';
@@ -576,39 +515,44 @@ function fingerPath(B,T,wb,wt){
 }
 function nail(B,T,wt,fill,op){const dx=T[0]-B[0],dy=T[1]-B[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,a=Math.atan2(uy,ux)*180/Math.PI;const cx_=T[0]-ux*wt*0.15,cy_=T[1]-uy*wt*0.15;return `<ellipse cx="${cx_.toFixed(1)}" cy="${cy_.toFixed(1)}" rx="${(wt*0.48).toFixed(1)}" ry="${(wt*0.32).toFixed(1)}" transform="rotate(${a.toFixed(1)} ${cx_.toFixed(1)} ${cy_.toFixed(1)})" fill="${fill}" opacity="${op}"/>`}
 function handG(g,ti){
+  // right hand seen from the thumb side, thumb and index pinching the kolam powder at (0,0);
+  // fingers point left, the wrist and arm run to the right
   const [sk,sh,mid]=TONES[ti]; const f=g==='f';
-  const F=[ // base, tip, wb, wt  (right hand, back view, fingertips pinched at 0,0)
-    [[31,86],[15,30],15,10.5],[[19,76],[9,16],17,12],[[5,70],[3,8],18,13],[[-11,72],[-2,5],18,13]];
-  const nailFill=f?'#b43a4e':'#f4d2bf', nailOp=f?.92:.55;
-  let s=`<g transform="scale(${f?0.93:1.08} ${f?1:1.04})">`;
+  const lim=(d,w,c)=>`<path d="${d}" stroke="${sh}" stroke-width="${w+3}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  let s=`<g transform="scale(1 ${f?0.9:1.06})">`;
   // forearm
-  s+=`<path d="M-26 130 C-30 230 -34 420 -40 760 L50 760 C44 420 40 230 34 130Z" fill="${sk}"/>`;
-  s+=`<path d="M34 130 C40 230 44 420 50 760 L36 760 C32 420 28 230 24 132Z" fill="${sh}" opacity=".55"/>`;
-  s+=`<path d="M-26 130 C-30 230 -34 420 -40 760 L-32 760 C-26 420 -22 230 -18 132Z" fill="#fff" opacity=".1"/>`;
-  // thumb (under fingers)
-  s+=`<path d="M-31 120 C-46 92 -36 52 -18 24 C-13 14 -7 6 -3 3 C2 6 1 14 -3 24 C-11 50 -15 84 -11 114Z" fill="${mid}" stroke="${sh}" stroke-width="1.2"/>`;
-  s+=nail([-20,40],[-4,6],9,nailFill,nailOp);
-  // fingers
-  F.forEach(([B,T,wb,wt],i)=>{ s+=`<path d="${fingerPath(B,T,wb,wt)}" fill="${i===3?sk:(i%2?mid:sk)}" stroke="${sh}" stroke-width="1.3"/>`; s+=nail(B,T,wt,nailFill,nailOp); });
-  // back of hand
-  s+=`<path d="M-31 66 C-38 94 -33 124 -25 142 C-8 154 19 154 34 142 C42 120 44 94 38 72 C22 60 -14 58 -31 66Z" fill="${sk}"/>`;
-  s+=`<path d="M38 72 C44 94 42 120 34 142 C30 146 26 148 22 150 C30 130 34 100 30 70Z" fill="${sh}" opacity=".45"/>`;
-  s+=`<g fill="#fff" opacity=".2"><ellipse cx="-11" cy="72" rx="7" ry="4"/><ellipse cx="5" cy="68" rx="7" ry="4"/><ellipse cx="19" cy="73" rx="6" ry="4"/><ellipse cx="30" cy="83" rx="5" ry="3.5"/></g>`;
-  s+=`<g stroke="${sh}" stroke-width="1.4" opacity=".5" fill="none"><path d="M-4 86 C-2 104 -2 120 0 134"/><path d="M12 88 C12 106 12 120 10 134"/></g>`;
+  s+=`<path d="M112 -27 C220 -34 400 -40 620 -46 L620 62 C400 56 220 50 112 42Z" fill="${sk}" stroke="${sh}" stroke-width="1.5"/>`;
+  s+=`<path d="M120 30 C220 36 400 46 620 52 L620 62 C400 56 220 50 112 42Z" fill="${sh}" opacity=".35"/>`;
+  s+=`<path d="M120 -20 C220 -26 400 -32 620 -38" stroke="#fff" stroke-width="5" opacity=".12" fill="none"/>`;
+  // curled fingers behind
+  s+=lim('M84 4 C70 4 58 10 56 20 C55 26 58 29 63 29',11,mid);
+  s+=lim('M80 -6 C64 -6 46 0 42 12 C40 19 43 22 48 22',12.5,mid);
+  s+=lim('M76 -16 C58 -18 36 -12 28 -2 C24 4 26 9 32 10',13.5,mid);
+  // back of the hand
+  s+=`<path d="M50 -31 C70 -42 106 -38 124 -27 L124 41 C104 48 80 48 64 40 C52 30 44 -8 50 -31Z" fill="${sk}" stroke="${sh}" stroke-width="1.5"/>`;
+  s+=`<path d="M64 40 C80 48 104 48 124 41 L124 32 C104 38 82 38 68 32Z" fill="${sh}" opacity=".3"/>`;
+  s+=`<g stroke="${sh}" stroke-width="1.3" fill="none" opacity=".45"><path d="M76 -30 C80 -14 82 4 80 20"/><path d="M94 -32 C98 -14 99 4 98 22"/></g>`;
+  // index finger reaching to the pinch
+  s+=lim('M62 -26 C46 -30 28 -26 16 -18 C9 -13 3 -7 0 -2',13.5,sk);
+  s+=`<g stroke="${sh}" stroke-width="1.2" fill="none" opacity=".6"><path d="M36 -33 q3 5 2 10"/><path d="M17 -24 q4 3 4 8"/></g>`;
+  s+=`<ellipse cx="5" cy="-10" rx="5.2" ry="3.4" transform="rotate(-45 5 -10)" fill="${f?'#b43a4e':'#f4d6c4'}" opacity="${f?.95:.75}"/>`;
+  // thumb in front
+  s+=lim('M62 26 C46 24 30 18 18 11 C10 7 5 4 1 1',17,sk);
+  s+=`<ellipse cx="8" cy="7" rx="5.4" ry="3.6" transform="rotate(35 8 7)" fill="${f?'#b43a4e':'#f4d6c4'}" opacity="${f?.95:.75}"/>`;
+  s+=`<path d="M36 23 q-2 -6 2 -10" stroke="${sh}" stroke-width="1.2" fill="none" opacity=".5"/>`;
   if(f){
-    s+=`<g fill="none" stroke="#9a3f18" opacity=".55" stroke-width="1.4"><circle cx="5" cy="110" r="9"/><circle cx="5" cy="110" r="3.5"/><path d="M-8 96 q13 -8 26 0"/></g><g fill="#9a3f18" opacity=".55"><circle cx="5" cy="95" r="1.6"/><circle cx="-8" cy="110" r="1.6"/><circle cx="18" cy="110" r="1.6"/><circle cx="5" cy="124" r="1.6"/></g>`;
-    const B=F[1][0],T=F[1][1]; const bx=B[0]+(T[0]-B[0])*0.22, by=B[1]+(T[1]-B[1])*0.22;
-    s+=`<line x1="${bx-9}" y1="${by+1}" x2="${bx+9}" y2="${by-1}" stroke="#e2b040" stroke-width="3.6" stroke-linecap="round"/>`;
-    const bang=['#d9a83c','#b3122e','#1f7a3a','#b3122e','#d9a83c','#1f7a3a','#d9a83c'];
-    bang.forEach((c,i)=>{const y=158+i*6.2; s+=`<path d="M-31 ${y} Q4 ${y+8} 39 ${y} L39 ${y+5} Q4 ${y+13} -31 ${y+5}Z" fill="${c}"/>`; if(c==='#d9a83c') s+=`<path d="M-27 ${y+1.5} Q4 ${y+9} 35 ${y+1.5}" stroke="#fff3c4" stroke-width="1" fill="none" opacity=".8"/>`; else s+=`<path d="M-27 ${y+1.5} Q4 ${y+9} 35 ${y+1.5}" stroke="#fff" stroke-width=".8" fill="none" opacity=".45"/>`;});
+    s+=`<g fill="none" stroke="#9a3f18" opacity=".6" stroke-width="1.3"><circle cx="96" cy="6" r="8"/><circle cx="96" cy="6" r="3"/></g><g fill="#9a3f18" opacity=".6"><circle cx="96" cy="-6" r="1.5"/><circle cx="84" cy="6" r="1.5"/><circle cx="108" cy="6" r="1.5"/><circle cx="96" cy="18" r="1.5"/></g>`;
+    s+=`<path d="M47 -39 L52 -23" stroke="#e2b040" stroke-width="3.4" stroke-linecap="round"/>`;
+    ['#d9a83c','#b3122e','#1f7a3a','#b3122e','#d9a83c','#1f7a3a','#d9a83c'].forEach((c,i)=>{const x=134+i*6.4;
+      s+=`<path d="M${x} -31 C${x+4} -10 ${x+4} 26 ${x} 46" stroke="${c}" stroke-width="5.2" fill="none" stroke-linecap="round"/><path d="M${x-1} -26 C${x+2} -12 ${x+2} 0 ${x} 8" stroke="#fff" stroke-width="1" fill="none" opacity="${c==='#d9a83c'?.8:.45}"/>`});
   } else {
-    s+=`<path d="M-30 162 Q4 172 38 162" stroke="#a3161c" stroke-width="2.6" fill="none"/><path d="M-30 166 Q4 176 38 166" stroke="#1a1a1a" stroke-width="2" fill="none"/>`;
+    s+=`<path d="M146 -31 C150 -10 150 26 146 46" stroke="#a3161c" stroke-width="2.6" fill="none"/><path d="M150 -31 C154 -10 154 26 150 46" stroke="#1a1a1a" stroke-width="2" fill="none"/>`;
   }
-  // a pinch of kolam powder
-  s+=`<g fill="#fffaf0"><circle cx="0" cy="1" r="3.2"/><circle cx="-3" cy="3" r="1.8"/><circle cx="3" cy="-1" r="1.6"/><circle cx="2" cy="4" r="1.3"/></g>`;
+  // the pinch of rice flour, a few grains falling
+  s+=`<g fill="#fffaf0"><circle cx="-1" cy="0" r="3.4"/><circle cx="-4" cy="2" r="2"/><circle cx="2" cy="-2" r="1.6"/><circle cx="-2" cy="7" r="1.2" opacity=".8"/><circle cx="0" cy="12" r="1" opacity=".6"/></g>`;
   return s+'</g>';
 }
-function handSVG(g,ti,scale,rot=-30){return `<g transform="scale(${scale}) rotate(${rot})">${handG(g,ti)}</g>`}
+function handSVG(g,ti,scale,rot=38){return `<g transform="scale(${scale}) rotate(${rot})">${handG(g,ti)}</g>`}
 function broomSVG(scale){
   let s=`<g transform="scale(${scale}) rotate(34)">`; const r=mulberry(3);
   for(let i=0;i<46;i++){const tx=-62+124*i/45+(r()-.5)*6, bx=(r()-.5)*14, c=r()<.5?'#c9a45c':'#a9843f'; s+=`<path d="M${bx.toFixed(1)} -150 Q${(bx+tx)/2} -70 ${tx.toFixed(1)} ${(r()*6-3).toFixed(1)}" stroke="${c}" stroke-width="${(1.3+r()*1.2).toFixed(2)}" fill="none" stroke-linecap="round"/>`}
@@ -725,11 +669,11 @@ function finishDraw(){
   phase='done'; setPill('done'); A.draw(0); A.chime(); finishedSweep=performance.now();
   const score=clamp(Math.round(100*(scoreN?scoreSum/scoreN:1)-strays*3),35,100);
   const first=!store.days[TODAY];
-  if(first){ store.days[TODAY]={score,n:N}; if(store.last===YDAY)store.streak=(store.streak||0)+1; else if(store.last!==TODAY)store.streak=1; store.last=TODAY; store.best=Math.max(store.best||0,store.streak); save(); }
+  if(first){ store.days[TODAY]={score,n:K.dots.length}; if(store.last===YDAY)store.streak=(store.streak||0)+1; else if(store.last!==TODAY)store.streak=1; store.last=TODAY; store.best=Math.max(store.best||0,store.streak); save(); }
   else if(score>store.days[TODAY].score){store.days[TODAY].score=score;save()}
   refreshChips(); petals(); setTimeout(()=>{tvis=false},900); setTimeout(()=>showDone(score,first),1700);
 }
-function nextLevelText(){const tot=Object.keys(store.days).length;let l=0;LEVELS.forEach((L,i)=>{if(tot>=L.at)l=i});const n=LEVELS[l].n;return 'Tomorrow: a new '+n+'×'+n+' pulli kolam'+(n>N?' · level up!':'')}
+function nextLevelText(){const t=Kolam.specFor(ymd(new Date(now.getTime()+864e5)));return 'Tomorrow: '+(t.day?'Margazhi day '+t.day+', “'+t.spec.name+'”':t.spec.name)}
 function showDone(score,first){
   const d=$('#done'); d.classList.toggle('sheet',G.narrow||(W-G.S)/2<380);
   $('#dScore').textContent=score+'%'; $('#dStreak').textContent=curStreak(); $('#dTotal').textContent=Object.keys(store.days).length;
@@ -852,8 +796,8 @@ function frame(t){
 
 /* ---------- welcome ---------- */
 function renderPicker(){
-  $('#pvF').setAttribute('viewBox','-110 -30 220 210');$('#pvM').setAttribute('viewBox','-110 -30 220 210');
-  $('#pvF').innerHTML=handSVG('f',pref.t,0.95,-30); $('#pvM').innerHTML=handSVG('m',pref.t,0.95,-30);
+  $('#pvF').setAttribute('viewBox','-30 -45 210 190');$('#pvM').setAttribute('viewBox','-30 -45 210 190');
+  $('#pvF').innerHTML=handSVG('f',pref.t,1.1); $('#pvM').innerHTML=handSVG('m',pref.t,1.1);
   document.querySelectorAll('.hands button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===pref.g));
   $('#tones').innerHTML=TONES.map((t,i)=>`<button style="background:${t[0]}" aria-label="Skin tone ${i+1}" aria-pressed="${i===pref.t}" data-t="${i}"></button>`).join('');
 }
@@ -871,7 +815,7 @@ $('#bSound').addEventListener('click',e=>{A.init();A.set(!A.on);e.currentTarget.
 $('#bX').addEventListener('click',()=>{$('#done').classList.add('hide');$('#ref').style.opacity=1});
 $('#bSave').addEventListener('click',savePic);
 $('#bAgain').addEventListener('click',()=>{$('#done').classList.add('hide');$('#ref').style.opacity=1;G.loops=SMOOTH.map(L=>resample(L.map(p=>G.P(p[0],p[1])),2));C.dust.style.transition='none';startSweep();requestAnimationFrame(()=>C.dust.style.transition='')});
-$('#wLvl').textContent='Level '+(lvl+1)+' · '+N+'×'+N+' pulli sikku kolam'+(store.days[TODAY]?' · already drawn today':'');
+$('#wLvl').textContent=TODAY_K.label+' · “'+TODAY_K.spec.name+'”, '+K.dots.length+' pulli'+(store.days[TODAY]?' · already drawn today':'');
 if(store.days[TODAY])$('#bStart').textContent='See today\'s kolam';
 else if(store.hand)$('#bStart').textContent='Start sweeping';
 
@@ -882,7 +826,7 @@ let rz; addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const
 },200)});
 
 layout(); buildTool(); renderPicker(); requestAnimationFrame(frame);
-window.__kolam={G:()=>G,phase:()=>phase,D:()=>D,KOLAM,cover};
+window.__kolam={G:()=>G,phase:()=>phase,D:()=>D,K,cover};
 })();
 </script>
 </body>
